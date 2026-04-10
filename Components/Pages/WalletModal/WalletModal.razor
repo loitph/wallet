@@ -1,0 +1,55 @@
+@if (IsVisible)
+{
+  <div class="modal-backdrop fade show"></div>
+  <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="walletModalLabel">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+      <div class="modal-content">
+
+        <div class="modal-header">
+          <h5 class="modal-title" id="walletModalLabel">@Title</h5>
+          <button type="button" class="btn-close" aria-label="Close" @onclick="HandleCancel"></button>
+        </div>
+
+        <div class="modal-body">
+          <input id="amountInput"
+                 type="number"
+                 class="form-control"
+                 min="0"
+                 step="0.01"
+                 placeholder="Enter amount"
+                 @bind="amount"
+                 @bind:event="oninput" />
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" @onclick="HandleCancel">Cancel</button>
+          <button type="button" class="btn btn-primary" @onclick="HandleSubmit" disabled="@(amount <= 0)">@Title</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+}
+
+@code {
+  [Parameter, EditorRequired] public string Title { get; set; } = string.Empty;
+  [Parameter] public bool IsVisible { get; set; }
+  [Parameter] public EventCallback OnCancel { get; set; }
+  [Parameter] public EventCallback<decimal> OnSubmit { get; set; }
+
+  private decimal amount;
+
+  private async Task HandleCancel()
+  {
+    amount = 0;
+    await OnCancel.InvokeAsync();
+  }
+
+  private async Task HandleSubmit()
+  {
+    if (amount <= 0) return;
+
+    await OnSubmit.InvokeAsync(amount);
+    amount = 0;
+  }
+}

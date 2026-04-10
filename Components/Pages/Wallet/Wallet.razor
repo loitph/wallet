@@ -1,0 +1,103 @@
+@page "/"
+@page "/wallet"
+@using wallet.Components.Pages.WalletModal
+@using wallet.Models
+
+<PageTitle>Binance Wallet</PageTitle>
+
+<WalletModal Title="@modalTitle"
+             IsVisible="@isModalVisible"
+             OnCancel="HandleCancel"
+             OnSubmit="HandleSubmit" />
+
+<h1 class="text-center">My Wallet</h1>
+
+<p class="fs-3 fw-bold mb-0 text-center">@totalBalance.ToString("0.########") BTC</p>
+<small class="text-muted text-center">Your total balance</small>
+
+<div class="d-flex justify-content-center gap-2 mt-3">
+  <button class="btn btn-primary" @onclick="OpenDeposit">Deposit</button>
+  <button class="btn btn-secondary" @onclick="OpenWithdraw">Withdraw</button>
+</div>
+
+<div class="error-placeholder">
+  @errorHolder
+</div>
+
+<h3 class="mt-4">Transactions History</h3>
+
+@if (transactions.Count == 0)
+{
+  <p class="text-muted">No transactions yet.</p>
+}
+else
+{
+  <div class="d-flex flex-column transactions-list">
+    @for (int i = 0; i < transactions.Count; i++)
+    {
+      Transaction tx = transactions[i];
+
+      <div class="d-flex justify-content-between align-items-center p-2 @(tx.Type == "Deposit" ? "btn-green border-green" : "btn-red border-green") @(i == 0 ? "rounded-top" : "-mt-2") @(i == transactions.Count - 1 ? "rounded-bottom" : "")">
+        <div class="ps-4">
+          <strong>@tx.Type</strong>
+          <div class="text-muted">@tx.CreatedAt.ToString("yyyy-MM-dd hh:mm tt")</div>
+        </div>
+        <div class="pe-4 @(tx.Type == "Deposit" ? "text-success" : "text-danger")">
+          @(tx.Type == "Deposit" ? "+" : "-")@tx.Amount.ToString("0.########") BTC
+        </div>
+      </div>
+    }
+  </div>
+}
+
+@code {
+  private decimal totalBalance = 0;
+  private bool isModalVisible = false;
+  private string modalTitle = string.Empty;
+  private string currentType = string.Empty;
+
+  private List<Transaction> transactions = [];
+
+  private string errorHolder = string.Empty;
+
+  private void OpenDeposit()
+  {
+    modalTitle = "Deposit";
+    currentType = "Deposit";
+    isModalVisible = true;
+  }
+
+  private void OpenWithdraw()
+  {
+    modalTitle = "Withdraw";
+    currentType = "Withdraw";
+    isModalVisible = true;
+  }
+
+  private void HandleCancel()
+  {
+    isModalVisible = false;
+  }
+
+  private async void HandleSubmit(decimal amount)
+  {
+    var tx = new Transaction(currentType, amount, DateTime.Now);
+    transactions.Insert(0, tx);
+
+    if (totalBalance + (currentType == "Deposit" ? amount : -amount) < 0)
+    {
+      transactions.RemoveAt(0);
+      isModalVisible = false;
+
+      errorHolder = "Yoo! You poor bro? Can't withdraw more than you have!";
+      await Task.Delay(3000);
+      errorHolder = string.Empty;
+
+      StateHasChanged();
+      return;
+    }
+
+    totalBalance += currentType == "Deposit" ? amount : -amount;
+    isModalVisible = false;
+  }
+}

@@ -1,0 +1,28 @@
+.btn-primary:hover {
+    background-color: #fbc925;
+    border-color: #fbc925;
+    color: #1b1b1b;
+}
+
+.btn-secondary:hover {
+    background-color: #c0c0c0;
+    border-color: #c0c0c0;
+    color: #1b1b1b;
+}
+
+.modal-title {
+    font-weight: bold;
+    color: #1b1b1b;
+}
+
+/* Chrome, Safari, Edge, Opera */
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Firefox */
+input[type=number] {
+  -moz-appearance: textfield;
+}
